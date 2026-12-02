@@ -1,0 +1,32 @@
+# Local configuration and secrets
+/config.php
+/config.local.php
+*.local.php
+/install.unlock
+
+# Runtime data
+/uploads/*
+!/uploads/.gitkeep
+!/uploads/.htaccess
+/cache/*
+!/cache/.gitkeep
+/sessions/*
+!/sessions/.gitkeep
+/tests/tmp/
+/data/*
+!/data/.gitkeep
+
+
+# Local PHP test config
+/tests/local.ini
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*.bak
+
+# Browser research screenshots that are not marked as essential
+/Browser-images/*
+!/Browser-images/.gitkeep
+!/Browser-images/*.png

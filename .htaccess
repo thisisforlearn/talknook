@@ -1,0 +1,55 @@
+# talknook - Apache configuration for InfinityFree free hosting
+# Author: Vaibhav - https://github.com/thisisforlearn
+# License: GPL-3.0
+
+Options -Indexes
+
+RewriteEngine On
+RewriteBase /
+
+# Block internal/runtime directories from direct web access.
+RewriteRule ^(src|views|schema|tests|cache|sessions|docs)(/|$) - [F,L]
+
+# Static files are served directly by Apache (zero PHP entry processes).
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Everything else goes through the single PHP entry point.
+RewriteRule ^ index.php [QSA,L]
+
+# Hide sensitive files if the host serves dotfiles or backup/config files.
+<FilesMatch "(^\.|config\.php$|config\.local\.php$|\.sql$|\.md$|\.ps1$|\.ini$|\.bak$|\.swp$|~$)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/gif "access plus 1 month"
+    ExpiresByType image/webp "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 week"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|png|jpe?g|gif|webp|svg)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' https: data:; style-src 'self'; script-src 'self'; frame-src https://www.youtube-nocookie.com https://player.vimeo.com"
+    <FilesMatch "^install\.php$">
+        Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    </FilesMatch>
+</IfModule>
+
+ErrorDocument 404 /index.php?r=notfound

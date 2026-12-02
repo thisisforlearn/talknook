@@ -1,0 +1,7 @@
+# talknook - disable script execution in uploads
+<FilesMatch "\.(php|php\d|phtml|phar|cgi|pl|sh)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes
+RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
