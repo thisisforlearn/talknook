@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # talknook Termux installer + runner
 # Author: Vaibhav (legal name) - https://github.com/thisisforlearn
 # License: GPL-3.0
@@ -23,39 +23,27 @@ ok()   { printf '\033[1;32m[talknook]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[talknook]\033[0m %s\n' "$*"; }
 err()  { printf '\033[1;31m[talknook]\033[0m %s\n' "$*" >&2; }
 
-progress() {
-  local step="$1" total="$2" label="$3"
-  local pct=$((step * 100 / total))
-  local filled=$((pct / 5))
-  local empty=$((20 - filled))
-  local bar=""
-  for ((i=0; i<filled; i++)); do bar+="#"; done
-  for ((i=0; i<empty; i++)); do bar+="-"; done
-  printf '\r\033[1;36m[talknook]\033[0m [%s] %3d%% %s' "$bar" "$pct" "$label"
-  if [ "$step" -eq "$total" ]; then printf '\n'; fi
-}
-
 TOTAL=7
 STEP=0
-step() { STEP=$((STEP+1)); progress "$STEP" "$TOTAL" "$1"; }
+step() { STEP=$((STEP+1)); info "[$STEP/$TOTAL] $1"; }
 
 is_termux() { [ -n "${PREFIX:-}" ] && [ -d "/data/data/com.termux/files/usr" ]; }
 
 step "Checking environment"
 if is_termux; then
-  PKG_CMD="pkg"
   BIN_DIR="$PREFIX/bin"
 else
-  PKG_CMD=""
   BIN_DIR="$HOME/.local/bin"
   mkdir -p "$BIN_DIR"
 fi
 
 step "Installing packages"
 if is_termux; then
-  pkg update -y >/dev/null 2>&1 || warn "pkg update had warnings; continuing"
-  pkg install -y php git curl sqlite >/dev/null 2>&1 || {
-    err "Package install failed. Run: pkg install php git curl sqlite"
+  info "Running pkg update (this may take a minute)..."
+  pkg update -y || warn "pkg update had warnings; continuing"
+  info "Installing php git curl sqlite..."
+  pkg install -y php git curl sqlite || {
+    err "Package install failed. Run manually: pkg install php git curl sqlite"
     exit 1
   }
 else
@@ -68,10 +56,10 @@ step "Cloning/updating talknook"
 if [ -d "$TALKNOOK_DIR/.git" ]; then
   info "Existing install found at $TALKNOOK_DIR; updating code (data preserved)."
   git -C "$TALKNOOK_DIR" remote set-url origin "$TALKNOOK_REPO_URL" >/dev/null 2>&1 || true
-  git -C "$TALKNOOK_DIR" fetch --depth 1 origin "$TALKNOOK_BRANCH" >/dev/null 2>&1 || warn "Could not fetch updates; using local copy."
-  git -C "$TALKNOOK_DIR" reset --hard "origin/$TALKNOOK_BRANCH" >/dev/null 2>&1 || warn "Could not fast-update; using local copy."
+  git -C "$TALKNOOK_DIR" fetch --depth 1 origin "$TALKNOOK_BRANCH" || warn "Could not fetch updates; using local copy."
+  git -C "$TALKNOOK_DIR" reset --hard "origin/$TALKNOOK_BRANCH" || warn "Could not fast-update; using local copy."
 else
-  git clone --depth 1 --branch "$TALKNOOK_BRANCH" "$TALKNOOK_REPO_URL" "$TALKNOOK_DIR" >/dev/null 2>&1
+  git clone --depth 1 --branch "$TALKNOOK_BRANCH" "$TALKNOOK_REPO_URL" "$TALKNOOK_DIR"
 fi
 
 step "Preparing data directories"
